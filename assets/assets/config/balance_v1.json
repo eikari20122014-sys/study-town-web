@@ -1,0 +1,38 @@
+{
+  "configVersion": "balance_v1",
+  "xpPerMinute": 1.0,
+  "levelCurveA": 10,
+  "pointBaseRate": 1.0,
+  "pointRatePerCityStage": 0.1,
+  "pointRateMax": 2.0,
+  "floorsPerBuilding": 5,
+  "buildingsPerDistrict": 4,
+  "facilityChoiceLevels": [3, 5, 8, 10, 13, 15, 18, 20, 23, 25],
+  "choiceCount": 3,
+  "minRecordSec": 60,
+  "confirmLongSessionSec": 14400,
+  "goalUnlockLevel": 6,
+  "goalBonusPoints": 5,
+  "goalBonusDailyCap": 3,
+  "freeCapLevel": 5,
+  "stages": [
+    {"fromLevel": 1, "key": "habit"},
+    {"fromLevel": 6, "key": "goal"},
+    {"fromLevel": 11, "key": "reflect"},
+    {"fromLevel": 21, "key": "independent"}
+  ],
+  "facilities": [
+    {"id": "cafe", "name": "カフェ", "color": "FF7A6B", "icon": "local_cafe"},
+    {"id": "bookstore", "name": "書店", "color": "2EC4B6", "icon": "menu_book"},
+    {"id": "library", "name": "図書館", "color": "B8A1E3", "icon": "local_library"},
+    {"id": "aquarium", "name": "水族館", "color": "4FA3E0", "icon": "set_meal"},
+    {"id": "cinema", "name": "映画館", "color": "FFD166", "icon": "movie"},
+    {"id": "bakery", "name": "パン屋", "color": "F4A261", "icon": "bakery_dining"},
+    {"id": "observatory", "name": "天文台", "color": "6C7BD9", "icon": "nights_stay"},
+    {"id": "greenhouse", "name": "温室", "color": "7BC67E", "icon": "local_florist"},
+    {"id": "music", "name": "音楽室", "color": "E88AC3", "icon": "music_note"},
+    {"id": "lab", "name": "科学ラボ", "color": "5CC8D7", "icon": "science"},
+    {"id": "art", "name": "美術室", "color": "F2B5D4", "icon": "palette"},
+    {"id": "garden", "name": "屋上庭園", "color": "A8D672", "icon": "park"}
+  ]
+}

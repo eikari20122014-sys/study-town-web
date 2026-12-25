@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- 相対パスで配信できるよう base タグは置かない（Claudeのアーティファクトなど、ルート以外で配信するため） -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学習街づくり（試作）</title>
+  <meta name="claude:search" content="勉強した時間でビルが1階ずつ育つ、子ども向けの学習習慣アプリの試作。ストップウォッチで勉強を計り、たまったポイントを家庭で決めたご褒美と交換申請し、保護者がPINで承認する。カラフルなビル断面の街と、ノートを書く丸い相棒が特徴。学習タイマー、勉強記録、街づくりゲーム風の習慣化ツール。">
+  <meta name="description" content="勉強するほど、自分の街が育つ。学習習慣アプリの試作版">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="学習街づくり">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background: #FFF9F2; }
+    #boot { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px;
+      font: 16px/1.5 system-ui, sans-serif; color: #5B6680; text-align: center; }
+    #boot b { color: #2EC4B6; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div id="boot"><b>学習街づくり</b><span id="bootMsg">読み込み中…</span></div>
+  <script>
+  // 保存の橋渡し：Claudeアカウントの個人用領域（本人だけが読める）に保存し、ブラウザ内にも控えを置く。
+  window.stBridge = (() => {
+    const LS = 'studyTown-v1';
+    let db = null, doc = null, init = null, status = 'この端末に保存中';
+    let busy = false, next = null;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    async function setup() {
+      // ブラウザにデータを消されにくくする（対応ブラウザのみ）
+      try { await navigator.storage?.persist?.(); } catch (e) {}
+      try {
+        const u = await window.claude?.use?.('user');
+        const d = await window.claude?.use?.('db');
+        if (u && d) { db = d; doc = 'data/users/' + (await u.id()) + '/state/main'; }
+      } catch (e) {}
+    }
+    const start = () => init ??= Promise.race([setup(), wait(15000)]);
+    // キャッシュではなくサーバーの答えを待つ（最大10秒）
+    function readOnce() {
+      return new Promise(res => {
+        let off = null;
+        const t = setTimeout(() => { off?.(); res({ known: false }); }, 10000);
+        try {
+          off = db.doc(doc).onSnapshot(s => {
+            if (!s.exists && s.metadata?.fromCache) return;
+            clearTimeout(t); setTimeout(() => off?.(), 0);
+            res({ known: true, value: s.exists ? s.data()?.json ?? null : null });
+          }, () => { clearTimeout(t); res({ known: false }); });
+        } catch (e) { clearTimeout(t); res({ known: false }); }
+      });
+    }
+    let cloudKnown = false;
+    async function write(json) {
+      busy = true;
+      try { await db.doc(doc).set({ json, savedAt: Date.now() }); status = 'アカウントに保存中'; }
+      catch (e) { status = '保存できませんでした（ブラウザ内に控えあり）'; }
+      busy = false;
+      if (next !== null) { const n = next; next = null; await write(n); }
+    }
+    return {
+      async load() {
+        let local = null;
+        try { local = localStorage.getItem(LS); } catch (e) {}
+        await start();
+        if (!db) return local;
+        const r = await readOnce();
+        if (!r.known) { status = 'アカウントに接続できません（ブラウザ内に保存中）'; return local; }
+        cloudKnown = true; status = 'アカウントに保存中';
+        return r.value ?? local;
+      },
+      async save(json) {
+        try { localStorage.setItem(LS, json); } catch (e) {}
+        await start();
+        // サーバーの内容を確かめられていないときは、上書きしない
+        if (!db || !cloudKnown) return false;
+        if (busy) { next = json; return true; }
+        await write(json);
+        return true;
+      },
+      status() { return status; },
+    };
+  })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
