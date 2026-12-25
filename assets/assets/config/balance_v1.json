@@ -6,6 +6,7 @@
   "pointRatePerCityStage": 0.1,
   "pointRateMax": 2.0,
   "floorsPerBuilding": 5,
+  "roomsPerFloor": 3,
   "buildingsPerDistrict": 4,
   "facilityChoiceLevels": [
     3,
